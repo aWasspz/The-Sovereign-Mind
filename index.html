@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Sovereign Mind — Annual Mastery Cockpit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: '#FAF9F6',
+            ink: '#1A1A1A',
+            slateMuted: '#5C5A55',
+            hairline: '#E5E2DC',
+            burgundy: '#8B2635',
+            burgundyDark: '#6E1D29',
+            navy: '#1E3A5F',
+            navyDark: '#152A45',
+            sage: '#2E5A44'
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF9F6;
+      color: #1A1A1A;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .editorial-card {
+      background: #FFFFFF;
+      border: 1px solid #E5E2DC;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(26, 26, 26, 0.03);
+    }
+    .tab-active {
+      background-color: #1E3A5F;
+      color: #FFFFFF;
+      border-color: #1E3A5F;
+    }
+    .quarter-active {
+      background-color: #8B2635;
+      color: #FFFFFF;
+      border-color: #8B2635;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #FAF9F6; }
+    ::-webkit-scrollbar-thumb { background: #D1CEC7; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #A6A29A; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-burgundy selection:text-white">
+
+  <!-- Toast / Status Notification Banner (Replaces alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Confirmation Modal (Replaces confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+    <div class="editorial-card max-w-md w-full p-6 space-y-4">
+      <h3 id="confirm-title" class="font-serif text-xl font-bold text-ink">Confirm Action</h3>
+      <p id="confirm-message" class="text-sm text-slateMuted">Are you sure you want to proceed?</p>
+      <div class="flex justify-end gap-3 pt-2">
+        <button id="confirm-cancel" class="px-4 py-2 text-sm font-medium rounded-lg border border-hairline text-slateMuted hover:bg-alabaster">Cancel</button>
+        <button id="confirm-ok" class="px-4 py-2 text-sm font-medium rounded-lg bg-burgundy text-white hover:bg-burgundyDark">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Persistent Top Header -->
+  <header class="sticky top-0 z-40 bg-alabaster/95 backdrop-blur-md border-b border-hairline">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        
+        <!-- Brand & North Star Subtitle -->
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-navy text-white font-serif font-bold text-lg">S</span>
+              <h1 class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-ink">The Sovereign Mind</h1>
+            </div>
+            <p class="text-xs text-slateMuted mt-0.5 hidden sm:block">Intellectual Autonomy &amp; Commanding Presence — 52-Week Mastery Cockpit</p>
+          </div>
+
+          <!-- Mobile Sync Badge -->
+          <div id="sync-badge-mobile" class="lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-white border border-hairline text-slateMuted">
+            <span id="sync-dot-mobile" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+            <span id="sync-text-mobile">Connecting...</span>
+          </div>
+        </div>
+
+        <!-- Global Controls: Quarter Switcher, Week Selector, Sync Status, Export -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          
+          <!-- Quarter Switcher (Q1-Q4) -->
+          <div class="inline-flex rounded-lg border border-hairline bg-white p-0.5" role="group" aria-label="Quarter Selector">
+            <button onclick="setQuarter('Q1')" id="btn-Q1" class="quarter-btn px-2.5 py-1.5 text-xs font-semibold rounded-md transition">Q1</button>
+            <button onclick="setQuarter('Q2')" id="btn-Q2" class="quarter-btn px-2.5 py-1.5 text-xs font-semibold rounded-md transition">Q2</button>
+            <button onclick="setQuarter('Q3')" id="btn-Q3" class="quarter-btn px-2.5 py-1.5 text-xs font-semibold rounded-md transition">Q3</button>
+            <button onclick="setQuarter('Q4')" id="btn-Q4" class="quarter-btn px-2.5 py-1.5 text-xs font-semibold rounded-md transition">Q4</button>
+          </div>
+
+          <!-- Week Selector (1-13 within Quarter, showing global 1-52) -->
+          <div class="flex items-center gap-1.5 bg-white border border-hairline rounded-lg px-2.5 py-1">
+            <label for="week-select" class="text-xs font-medium text-slateMuted">Week:</label>
+            <select id="week-select" onchange="setWeek(parseInt(this.value))" class="text-xs font-mono font-semibold text-ink bg-transparent focus:outline-none cursor-pointer">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+
+          <!-- Desktop Cloud Sync Badge -->
+          <div id="sync-badge" class="hidden lg:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-hairline text-slateMuted" title="Real-time Cloud Persistence">
+            <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+            <span id="sync-text">Connecting Cloud...</span>
+          </div>
+
+          <!-- Export Dropdown / Buttons -->
+          <div class="flex items-center gap-1.5">
+            <label class="cursor-pointer px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white border border-hairline text-ink hover:bg-alabaster transition" title="Import JSON Backup">
+              Import JSON
+              <input type="file" id="json-import-input" accept=".json,application/json" onchange="handleJsonImport(event)" class="hidden">
+            </label>
+            <button onclick="exportData('json')" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white border border-hairline text-ink hover:bg-alabaster transition" title="Download Full JSON Backup">
+              Export JSON
+            </button>
+            <button onclick="exportData('md')" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-navy text-white hover:bg-navyDark transition" title="Download Markdown Dossier">
+              Export MD
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Primary Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pt-3 mt-3 border-t border-hairline no-scrollbar">
+        <button onclick="setActiveTab('cockpit')" id="tab-cockpit" class="nav-tab px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-transparent whitespace-nowrap transition">
+          Daily &amp; Weekly Cockpit
+        </button>
+        <button onclick="setActiveTab('roadmap')" id="tab-roadmap" class="nav-tab px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-transparent whitespace-nowrap transition">
+          Q1–Q4 Roadmap &amp; Reading
+        </button>
+        <button onclick="setActiveTab('eloquence')" id="tab-eloquence" class="nav-tab px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-transparent whitespace-nowrap transition">
+          Speaking Studio
+        </button>
+        <button onclick="setActiveTab('essays')" id="tab-essays" class="nav-tab px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-transparent whitespace-nowrap transition">
+          Synthesis Essays &amp; Upload
+        </button>
+        <button onclick="setActiveTab('commonplace')" id="tab-commonplace" class="nav-tab px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-transparent whitespace-nowrap transition">
+          Commonplace Vault
+        </button>
+        <button onclick="setActiveTab('fallacies')" id="tab-fallacies" class="nav-tab px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-transparent whitespace-nowrap transition">
+          Fallacy &amp; Bias Log
+        </button>
+        <button onclick="setActiveTab('review')" id="tab-review" class="nav-tab px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-transparent whitespace-nowrap transition">
+          Sunday Review
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Quarter Context Banner -->
+    <section class="editorial-card p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border-l-4 border-l-burgundy">
+      <div>
+        <div class="flex items-center gap-2">
+          <span id="banner-quarter-tag" class="px-2 py-0.5 text-xs font-mono font-semibold rounded bg-burgundy/10 text-burgundy">Q1 • WEEKS 1–13</span>
+          <span id="banner-global-week" class="text-xs font-mono text-slateMuted">Global Week 1 of 52</span>
+        </div>
+        <h2 id="banner-title" class="font-serif text-lg sm:text-xl font-bold text-ink mt-1">Foundations of Logic, Rhetoric &amp; Precision</h2>
+        <p id="banner-subtitle" class="text-xs sm:text-sm text-slateMuted mt-0.5">Primary Focus: First-principles argument dissection, 300-word Friday syntheses, and 3-minute unscripted speaking drills.</p>
+      </div>
+      <div class="flex items-center gap-4 shrink-0">
+        <div class="text-right">
+          <div class="text-xs text-slateMuted">Quarter Execution</div>
+          <div id="banner-completion" class="font-mono text-xl font-bold text-navy">0%</div>
+        </div>
+        <div class="h-10 w-px bg-hairline"></div>
+        <div class="text-right">
+          <div class="text-xs text-slateMuted">Avg Eloquence</div>
+          <div id="banner-eloquence" class="font-mono text-xl font-bold text-burgundy">—</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: DAILY & WEEKLY EXECUTION COCKPIT + 13-WEEK CONSISTENCY GRID    -->
+    <!-- ===================================================================== -->
+    <div id="view-cockpit" class="tab-view space-y-6">
+      
+      <!-- Top Row: Physical Baseline (4x Resistance Training) + Weekly Output Targets -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Physical Baseline Card (4x/Week Resistance Training) -->
+        <div class="editorial-card p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-burgundy font-semibold">Physical Engine</span>
+              <h3 class="font-serif text-lg font-bold text-ink">Resistance Training (4x / Wk)</h3>
+            </div>
+            <span id="rt-badge" class="font-mono text-xs font-semibold px-2.5 py-1 rounded-full bg-alabaster border border-hairline text-ink">0 / 4</span>
+          </div>
+          <p class="text-xs text-slateMuted">Four weekly strength sessions anchor cognitive stamina, stress resilience, and executive presence.</p>
+          
+          <!-- 4 Interactive Session Buttons -->
+          <div class="grid grid-cols-2 gap-2.5 pt-1" id="rt-sessions-container">
+            <!-- Populated by JS -->
+          </div>
+
+          <div class="w-full bg-alabaster rounded-full h-2 border border-hairline overflow-hidden">
+            <div id="rt-progress-bar" class="bg-burgundy h-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Weekly Cognitive & Output Milestones -->
+        <div class="editorial-card p-5 space-y-4 lg:col-span-2">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-navy font-semibold">Force-Multiplier Outputs</span>
+              <h3 class="font-serif text-lg font-bold text-ink">Weekly Deliberate Practice Deliverables</h3>
+            </div>
+            <span id="weekly-output-badge" class="font-mono text-xs font-semibold px-2.5 py-1 rounded-full bg-navy/10 text-navy">0 / 4 Done</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="weekly-outputs-container">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 7-Day Habit Matrix for the Active Week -->
+      <div class="editorial-card p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="font-serif text-lg font-bold text-ink">7-Day Daily Discipline Matrix</h3>
+            <p class="text-xs text-slateMuted">Check off each daily non-negotiable across Monday–Sunday for the selected week.</p>
+          </div>
+          <button onclick="markTodayComplete()" class="self-start sm:self-auto px-3 py-1.5 text-xs font-medium rounded-lg bg-alabaster border border-hairline hover:border-navy text-ink transition">
+            Complete Today's Habits
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[620px]">
+            <thead>
+              <tr class="border-b border-hairline text-xs font-mono text-slateMuted">
+                <th class="py-2.5 pr-4 font-semibold">Daily Protocol</th>
+                <th class="py-2.5 px-2 text-center">Mon</th>
+                <th class="py-2.5 px-2 text-center">Tue</th>
+                <th class="py-2.5 px-2 text-center">Wed</th>
+                <th class="py-2.5 px-2 text-center">Thu</th>
+                <th class="py-2.5 px-2 text-center">Fri</th>
+                <th class="py-2.5 px-2 text-center">Sat</th>
+                <th class="py-2.5 px-2 text-center">Sun</th>
+                <th class="py-2.5 pl-3 text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody id="daily-matrix-body" class="divide-y divide-hairline text-sm">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 13-Week (Quarter) GitHub-Style Consistency Heatmap Grid -->
+      <div class="editorial-card p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-navy font-semibold">91-Day Quarter Telemetry</span>
+            <h3 class="font-serif text-lg font-bold text-ink">13-Week Consistency Heatmap (<span id="heatmap-quarter-label">Q1</span>)</h3>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-slateMuted">
+            <span>Less</span>
+            <span class="w-3.5 h-3.5 rounded-xs bg-[#EFECE6] border border-hairline inline-block"></span>
+            <span class="w-3.5 h-3.5 rounded-xs bg-[#B9C8D9] inline-block"></span>
+            <span class="w-3.5 h-3.5 rounded-xs bg-[#6D90B5] inline-block"></span>
+            <span class="w-3.5 h-3.5 rounded-xs bg-[#1E3A5F] inline-block"></span>
+            <span class="w-3.5 h-3.5 rounded-xs bg-[#8B2635] inline-block" title="4/4 Daily Habits + Workout"></span>
+            <span>Sovereign</span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto pb-2">
+          <div id="consistency-heatmap" class="inline-grid grid-flow-col grid-rows-7 gap-1.5 min-w-full sm:min-w-0">
+            <!-- 13 columns x 7 rows = 91 days populated dynamically -->
+          </div>
+        </div>
+        <div id="heatmap-tooltip" class="text-xs font-mono text-slateMuted min-h-[18px]">
+          Hover or tap any day cell to inspect daily execution details.
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: ANNUAL ROADMAP & READING STACK (Q1 - Q4)                       -->
+    <!-- ===================================================================== -->
+    <div id="view-roadmap" class="tab-view hidden space-y-6">
+      
+      <!-- Annual 4-Quarter Overview Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div onclick="setQuarter('Q1')" class="editorial-card p-4 cursor-pointer hover:border-burgundy transition">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-burgundy">Q1 • WKS 1–13</span>
+            <span id="q1-mini-pct" class="font-mono text-xs text-slateMuted">0%</span>
+          </div>
+          <h4 class="font-serif font-bold text-sm text-ink mt-1">Logic, Rhetoric &amp; Precision</h4>
+          <p class="text-xs text-slateMuted mt-1">Weston, Aristotle's Rhetoric &amp; Ethics; 300w essays; 3m talks.</p>
+        </div>
+        <div onclick="setQuarter('Q2')" class="editorial-card p-4 cursor-pointer hover:border-burgundy transition">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-navy">Q2 • WKS 14–26</span>
+            <span id="q2-mini-pct" class="font-mono text-xs text-slateMuted">0%</span>
+          </div>
+          <h4 class="font-serif font-bold text-sm text-ink mt-1">Dialectics &amp; Structured Debate</h4>
+          <p class="text-xs text-slateMuted mt-1">Plato (Gorgias), Bacon's Essays, Cicero; 500w essays; 5m talks.</p>
+        </div>
+        <div onclick="setQuarter('Q3')" class="editorial-card p-4 cursor-pointer hover:border-burgundy transition">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-navy">Q3 • WKS 27–39</span>
+            <span id="q3-mini-pct" class="font-mono text-xs text-slateMuted">0%</span>
+          </div>
+          <h4 class="font-serif font-bold text-sm text-ink mt-1">Epistemology &amp; Impromptu</h4>
+          <p class="text-xs text-slateMuted mt-1">Hume, Kant (Critique), Boethius; PREP impromptu; adversarial Q&amp;A.</p>
+        </div>
+        <div onclick="setQuarter('Q4')" class="editorial-card p-4 cursor-pointer hover:border-burgundy transition">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-navy">Q4 • WKS 40–52</span>
+            <span id="q4-mini-pct" class="font-mono text-xs text-slateMuted">0%</span>
+          </div>
+          <h4 class="font-serif font-bold text-sm text-ink mt-1">Synthesis &amp; Commanding Presence</h4>
+          <p class="text-xs text-slateMuted mt-1">Marcus Aurelius, Seneca, Politics; Capstone monograph; 10m keynote.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Reading Stack & Pace Calculator (2 cols) -->
+        <div class="editorial-card p-5 space-y-4 lg:col-span-2">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-burgundy font-semibold">Curriculum Stack</span>
+              <h3 class="font-serif text-lg font-bold text-ink"><span id="reading-quarter-title">Q1</span> Primary Reading &amp; Pace Tracker</h3>
+            </div>
+            <button onclick="toggleAddBookForm()" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-navy text-white hover:bg-navyDark transition">
+              + Add Custom Book
+            </button>
+          </div>
+
+          <!-- Add Book Inline Form -->
+          <form id="add-book-form" onsubmit="addCustomBook(event)" class="hidden bg-alabaster p-4 rounded-lg border border-hairline space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input type="text" id="new-book-title" placeholder="Book Title" required class="px-3 py-2 text-xs rounded-lg border border-hairline bg-white focus:outline-none focus:border-navy">
+              <input type="text" id="new-book-author" placeholder="Author" required class="px-3 py-2 text-xs rounded-lg border border-hairline bg-white focus:outline-none focus:border-navy">
+              <input type="number" id="new-book-total" placeholder="Total Pages / Chapters" min="1" required class="px-3 py-2 text-xs rounded-lg border border-hairline bg-white focus:outline-none focus:border-navy">
+            </div>
+            <div class="flex justify-end gap-2">
+              <button type="button" onclick="toggleAddBookForm()" class="px-3 py-1.5 text-xs text-slateMuted">Cancel</button>
+              <button type="submit" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-burgundy text-white">Save Book</button>
+            </div>
+          </form>
+
+          <div id="books-list-container" class="space-y-4">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Quarterly North Star Milestones (1 col) -->
+        <div class="editorial-card p-5 space-y-4">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-navy font-semibold">North Star Checkpoints</span>
+            <h3 class="font-serif text-lg font-bold text-ink"><span id="milestone-quarter-title">Q1</span> Mastery Milestones</h3>
+          </div>
+          <div id="quarter-milestones-container" class="space-y-2.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: ACTIVE ELOQUENCE & SPEAKING DRILL STUDIO                       -->
+    <!-- ===================================================================== -->
+    <div id="view-eloquence" class="tab-view hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left: Prompt Generator & Pacing Countdown Timer (7 cols) -->
+        <div class="editorial-card p-6 space-y-5 lg:col-span-7">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-burgundy font-semibold">Unscripted Delivery Lab</span>
+              <h3 class="font-serif text-xl font-bold text-ink">Prompt Generator &amp; Pacing Timer</h3>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <select id="prompt-category" class="px-2.5 py-1.5 text-xs rounded-lg border border-hairline bg-alabaster text-ink focus:outline-none">
+                <option value="ALL">All Themes</option>
+                <option value="RHETORIC">Aristotelian Rhetoric</option>
+                <option value="FIRST_PRINCIPLES">First-Principles Logic</option>
+                <option value="ETHICS">Ethical Dilemmas</option>
+                <option value="IMPROMPTU">High-Stakes Impromptu</option>
+              </select>
+              <button onclick="generatePrompt()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-burgundy text-white hover:bg-burgundyDark transition">
+                New Prompt
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Prompt Box -->
+          <div class="p-4 rounded-xl bg-alabaster border border-hairline space-y-2">
+            <div class="flex items-center justify-between">
+              <span id="prompt-tag" class="text-[11px] font-mono font-semibold uppercase text-navy">ARISTOTELIAN RHETORIC</span>
+              <span class="text-[11px] text-slateMuted">Structure: Hook → 2 Proofs → Synthesis</span>
+            </div>
+            <p id="active-prompt-text" class="font-serif text-base sm:text-lg font-semibold text-ink leading-snug">
+              "Defend or refute Aristotle's claim that a speaker's character (Ethos) is the most potent means of persuasion."
+            </p>
+            <input type="text" id="custom-prompt-input" oninput="setCustomPrompt(this.value)" placeholder="Or type your own custom drill prompt here..." class="w-full mt-2 px-3 py-1.5 text-xs rounded-lg border border-hairline bg-white focus:outline-none focus:border-navy">
+          </div>
+
+          <!-- Duration Selector & Digital Countdown -->
+          <div class="flex flex-col items-center justify-center py-4 px-4 rounded-xl border border-hairline bg-white space-y-4">
+            <div class="flex items-center gap-2">
+              <button onclick="setTimerDuration(180)" id="dur-180" class="dur-btn px-3 py-1 text-xs font-mono font-semibold rounded-md bg-navy text-white">3 Min (Q1)</button>
+              <button onclick="setTimerDuration(300)" id="dur-300" class="dur-btn px-3 py-1 text-xs font-mono font-semibold rounded-md bg-alabaster text-ink border border-hairline">5 Min (Q2–Q3)</button>
+              <button onclick="setTimerDuration(600)" id="dur-600" class="dur-btn px-3 py-1 text-xs font-mono font-semibold rounded-md bg-alabaster text-ink border border-hairline">10 Min (Q4 Keynote)</button>
+            </div>
+
+            <div id="timer-display" class="font-mono text-5xl sm:text-6xl font-bold tracking-tight text-ink">03:00</div>
+            
+            <!-- Structural Phase Indicator -->
+            <div id="timer-phase" class="px-3 py-1 rounded-full text-xs font-mono font-medium bg-navy/10 text-navy">
+              Ready — Phase 1: Establish Thesis &amp; Hook (First 30s)
+            </div>
+
+            <!-- Timer Progress Bar -->
+            <div class="w-full max-w-md bg-alabaster h-2 rounded-full overflow-hidden border border-hairline">
+              <div id="timer-bar" class="bg-burgundy h-full transition-all duration-500" style="width: 100%"></div>
+            </div>
+
+            <!-- Controls -->
+            <div class="flex items-center gap-3 pt-1">
+              <button onclick="toggleTimer()" id="timer-start-btn" class="px-5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-navy text-white hover:bg-navyDark transition">
+                Start Drill
+              </button>
+              <button onclick="resetTimer()" class="px-4 py-2 text-xs sm:text-sm font-medium rounded-lg border border-hairline text-slateMuted hover:text-ink hover:bg-alabaster transition">
+                Reset
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Post-Drill Self-Critique Scorecard (5 cols) -->
+        <div class="editorial-card p-6 space-y-4 lg:col-span-5">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-navy font-semibold">Post-Drill Calibration</span>
+            <h3 class="font-serif text-xl font-bold text-ink">Self-Critique Scorecard</h3>
+            <p class="text-xs text-slateMuted mt-0.5">Rate your delivery immediately after speaking to track your Eloquence trajectory.</p>
+          </div>
+
+          <form onsubmit="saveSpeakingSession(event)" class="space-y-3.5">
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <span>Thesis &amp; Structural Clarity</span>
+                <span id="val-clarity" class="font-mono font-bold text-navy">7 / 10</span>
+              </div>
+              <input type="range" id="score-clarity" min="1" max="10" value="7" oninput="document.getElementById('val-clarity').textContent = this.value + ' / 10'" class="w-full accent-navy cursor-pointer">
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <span>Vocal Pacing &amp; Deliberate Pauses</span>
+                <span id="val-pacing" class="font-mono font-bold text-navy">7 / 10</span>
+              </div>
+              <input type="range" id="score-pacing" min="1" max="10" value="7" oninput="document.getElementById('val-pacing').textContent = this.value + ' / 10'" class="w-full accent-navy cursor-pointer">
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <span>Filler-Word Elimination ("Um/Like")</span>
+                <span id="val-fillers" class="font-mono font-bold text-navy">7 / 10</span>
+              </div>
+              <input type="range" id="score-fillers" min="1" max="10" value="7" oninput="document.getElementById('val-fillers').textContent = this.value + ' / 10'" class="w-full accent-navy cursor-pointer">
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <span>Composure &amp; Commanding Presence</span>
+                <span id="val-presence" class="font-mono font-bold text-navy">7 / 10</span>
+              </div>
+              <input type="range" id="score-presence" min="1" max="10" value="7" oninput="document.getElementById('val-presence').textContent = this.value + ' / 10'" class="w-full accent-navy cursor-pointer">
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-ink mb-1">Critique Note (One thing to sharpen next drill)</label>
+              <textarea id="drill-notes" rows="2" placeholder="e.g., Rushed the conclusion; pause 2 full seconds before stating final takeaway." class="w-full px-3 py-2 text-xs rounded-lg border border-hairline bg-alabaster focus:bg-white focus:outline-none focus:border-navy"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 text-xs sm:text-sm font-semibold rounded-lg bg-burgundy text-white hover:bg-burgundyDark transition">
+              Log Speaking Scorecard to Cloud
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Recent Speaking Drills History -->
+      <div class="editorial-card p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-serif text-lg font-bold text-ink">Recorded Drill Archive</h3>
+          <span id="drill-count-badge" class="font-mono text-xs text-slateMuted">0 Sessions Logged</span>
+        </div>
+        <div id="speaking-history-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: FRIDAY SYNTHESIS ESSAY STUDIO & UPLOAD ARCHIVE                 -->
+    <!-- ===================================================================== -->
+    <div id="view-essays" class="tab-view hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Essay Composer & File Uploader (7 cols) -->
+        <div class="editorial-card p-6 space-y-4 lg:col-span-7">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-burgundy font-semibold">Baconian Compression</span>
+              <h3 class="font-serif text-xl font-bold text-ink">Synthesis Essay Editor &amp; Upload</h3>
+            </div>
+            
+            <!-- File Upload Button (.txt, .md) -->
+            <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-alabaster border border-hairline hover:border-navy text-ink transition">
+              <span>Upload Essay (.txt / .md)</span>
+              <input type="file" id="essay-file-upload" accept=".txt,.md,.markdown" onchange="handleEssayFileUpload(event)" class="hidden">
+            </label>
+          </div>
+
+          <form onsubmit="saveEssay(event)" class="space-y-3">
+            <input type="hidden" id="editing-essay-id" value="">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-medium text-slateMuted mb-1">Essay Title</label>
+                <input type="text" id="essay-title" required placeholder="e.g., Why Aristotle Prioritizes Ethos Over Pure Syllogism" class="w-full px-3 py-2 text-sm rounded-lg border border-hairline bg-white focus:outline-none focus:border-navy">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slateMuted mb-1">Quarter / Week Tag</label>
+                <input type="text" id="essay-tag" value="Q1 • Week 1" class="w-full px-3 py-2 text-sm font-mono rounded-lg border border-hairline bg-alabaster focus:outline-none focus:border-navy">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slateMuted mb-1">Core Thesis (1 Crisp Sentence)</label>
+              <input type="text" id="essay-thesis" required placeholder="State your central claim in a single unambiguous sentence..." class="w-full px-3 py-2 text-xs rounded-lg border border-hairline bg-white focus:outline-none focus:border-navy">
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-medium text-slateMuted">Essay Body</label>
+                <span id="essay-word-count" class="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-alabaster text-slateMuted">0 words (Q1 Target: 250–320w)</span>
+              </div>
+              <textarea id="essay-body" rows="10" required oninput="updateWordCount()" placeholder="Write or paste your synthesis essay here. Strip every unnecessary word..." class="w-full p-3.5 text-sm leading-relaxed rounded-lg border border-hairline bg-white focus:outline-none focus:border-navy"></textarea>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <button type="button" onclick="clearEssayForm()" class="px-3 py-2 text-xs text-slateMuted hover:text-ink">Clear Editor</button>
+              <button type="submit" class="px-5 py-2.5 text-xs sm:text-sm font-semibold rounded-lg bg-navy text-white hover:bg-navyDark transition">
+                Save Essay to Cloud Archive
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Saved Essays Library (5 cols) -->
+        <div class="editorial-card p-6 space-y-4 lg:col-span-5 flex flex-col">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-navy font-semibold">Saved Portfolio</span>
+              <h3 class="font-serif text-xl font-bold text-ink">Essay Archive</h3>
+            </div>
+            <span id="essay-count-badge" class="font-mono text-xs font-semibold px-2.5 py-1 rounded-full bg-alabaster border border-hairline">0 Essays</span>
+          </div>
+
+          <input type="text" id="essay-search" oninput="renderEssays()" placeholder="Search saved essays by title, thesis, or week..." class="w-full px-3 py-2 text-xs rounded-lg border border-hairline bg-alabaster focus:bg-white focus:outline-none focus:border-navy">
+
+          <div id="essay-archive-list" class="space-y-3 overflow-y-auto max-h-[540px] pr-1">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 5: TAG-BASED COMMONPLACE VAULT                                    -->
+    <!-- ===================================================================== -->
+    <div id="view-commonplace" class="tab-view hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Capture Card (5 cols) -->
+        <div class="editorial-card p-6 space-y-4 lg:col-span-5 self-start">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-burgundy font-semibold">Intellectual Armory</span>
+            <h3 class="font-serif text-xl font-bold text-ink">Capture Commonplace Entry</h3>
+            <p class="text-xs text-slateMuted mt-0.5">Distill passages, mental models, and first-principles definitions into your own words.</p>
+          </div>
+
+          <form onsubmit="saveCommonplace(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-medium text-slateMuted mb-1">Source Book &amp; Author</label>
+              <input type="text" id="cp-source" required placeholder="e.g., Aristotle — The Art of Rhetoric, Book I" class="w-full px-3 py-2 text-xs rounded-lg border border-hairline bg-white focus:outline-none focus:border-navy">
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slateMuted mb-1">Passage, Principle, or Definition</label>
+              <textarea id="cp-quote" rows="3" required placeholder="Enter the core passage or principle..." class="w-full p-3 text-xs rounded-lg border border-hairline bg-alabaster focus:bg-white focus:outline-none focus:border-navy"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slateMuted mb-1">First-Principles Synthesis (Your Application)</label>
+              <textarea id="cp-synthesis" rows="2" required placeholder="How does this sharpen your reasoning or speaking?" class="w-full p-3 text-xs rounded-lg border border-hairline bg-white focus:outline-none focus:border-navy"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slateMuted mb-1">Tags (comma separated)</label>
+              <input type="text" id="cp-tags" value="#Logos, #FirstPrinciples" class="w-full px-3 py-2 text-xs font-mono rounded-lg border border-hairline bg-white focus:outline-none focus:border-navy">
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <button type="button" onclick="appendTag('#Logos')" class="px-2 py-0.5 text-[11px] font-mono rounded bg-alabaster border border-hairline hover:border-navy">+ #Logos</button>
+                <button type="button" onclick="appendTag('#Ethos')" class="px-2 py-0.5 text-[11px] font-mono rounded bg-alabaster border border-hairline hover:border-navy">+ #Ethos</button>
+                <button type="button" onclick="appendTag('#Pathos')" class="px-2 py-0.5 text-[11px] font-mono rounded bg-alabaster border border-hairline hover:border-navy">+ #Pathos</button>
+                <button type="button" onclick="appendTag('#Virtue')" class="px-2 py-0.5 text-[11px] font-mono rounded bg-alabaster border border-hairline hover:border-navy">+ #Virtue</button>
+                <button type="button" onclick="appendTag('#Equanimity')" class="px-2 py-0.5 text-[11px] font-mono rounded bg-alabaster border border-hairline hover:border-navy">+ #Equanimity</button>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 text-xs sm:text-sm font-semibold rounded-lg bg-navy text-white hover:bg-navyDark transition">
+              Save to Commonplace Vault
+            </button>
+          </form>
+        </div>
+
+        <!-- Vault Browser (7 cols) -->
+        <div class="editorial-card p-6 space-y-4 lg:col-span-7">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 class="font-serif text-xl font-bold text-ink">Knowledge Vault (<span id="cp-count">0</span>)</h3>
+            <input type="text" id="cp-search" oninput="renderCommonplace()" placeholder="Filter by keyword or #tag..." class="px-3 py-1.5 text-xs rounded-lg border border-hairline bg-alabaster focus:bg-white focus:outline-none focus:border-navy sm:w-64">
+          </div>
+
+          <!-- Tag Filter Pills -->
+          <div id="cp-tag-pills" class="flex flex-wrap gap-1.5">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div id="cp-list" class="space-y-3 max-h-[600px] overflow-y-auto pr-1">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 6: QUICK-CAPTURE FALLACY & COGNITIVE BIAS CARDS                   -->
+    <!-- ===================================================================== -->
+    <div id="view-fallacies" class="tab-view hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Rapid Fallacy Logger (5 cols) -->
+        <div class="editorial-card p-6 space-y-4 lg:col-span-5 self-start">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-burgundy font-semibold">Logical Dissection</span>
+            <h3 class="font-serif text-xl font-bold text-ink">Quick-Capture Fallacy Card</h3>
+            <p class="text-xs text-slateMuted mt-0.5">Spot flawed reasoning in media, meetings, or your own thinking—then steel-man and refute it.</p>
+          </div>
+
+          <form onsubmit="saveFallacy(event)" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slateMuted mb-1">Fallacy / Bias Category</label>
+                <select id="fal-type" class="w-full px-2.5 py-2 text-xs rounded-lg border border-hairline bg-white focus:outline-none focus:border-navy">
+                  <option value="Straw Man">Straw Man</option>
+                  <option value="False Dichotomy">False Dichotomy (Either/Or)</option>
+                  <option value="Equivocation">Equivocation (Shifting Terms)</option>
+                  <option value="Hasty Generalization">Hasty Generalization</option>
+                  <option value="Ad Hominem">Ad Hominem</option>
+                  <option value="Appeal to Unqualified Authority">Appeal to Authority</option>
+                  <option value="Begging the Question">Begging the Question (Circular)</option>
+                  <option value="Post Hoc / False Cause">Post Hoc (False Cause)</option>
+                  <option value="Motte-and-Bailey">Motte-and-Bailey</option>
+                  <option value="Confirmation Bias">Confirmation Bias</option>
+                  <option value="Sunk Cost Fallacy">Sunk Cost Fallacy</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slateMuted mb-1">Source / Context</label>
+                <input type="text" id="fal-source" required placeholder="e.g., Podcast, News Op-Ed, Meeting" class="w-full px-3 py-2 text-xs rounded-lg border border-hairline bg-white focus:outline-none focus:border-navy">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slateMuted mb-1">The Flawed Claim</label>
+              <textarea id="fal-claim" rows="2" required placeholder="Summarize the argument or claim exactly as stated..." class="w-full p-2.5 text-xs rounded-lg border border-hairline bg-alabaster focus:bg-white focus:outline-none focus:border-navy"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slateMuted mb-1">1-Sentence Steel-Man &amp; Refutation</label>
+              <textarea id="fal-refutation" rows="2" required placeholder="Identify the hidden premise and dismantle it cleanly..." class="w-full p-2.5 text-xs rounded-lg border border-hairline bg-white focus:outline-none focus:border-navy"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 text-xs sm:text-sm font-semibold rounded-lg bg-burgundy text-white hover:bg-burgundyDark transition">
+              Log Fallacy Card
+            </button>
+          </form>
+        </div>
+
+        <!-- Logged Fallacies Deck (7 cols) -->
+        <div class="editorial-card p-6 space-y-4 lg:col-span-7">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="font-serif text-xl font-bold text-ink">Dissected Arguments Deck</h3>
+              <p class="text-xs text-slateMuted">Every logged fallacy sharpens your real-time pattern recognition.</p>
+            </div>
+            <span id="fal-count-badge" class="font-mono text-xs font-semibold px-3 py-1 rounded-full bg-burgundy/10 text-burgundy">0 Logged</span>
+          </div>
+
+          <input type="text" id="fal-search" oninput="renderFallacies()" placeholder="Search by fallacy type, source, or claim..." class="w-full px-3 py-2 text-xs rounded-lg border border-hairline bg-alabaster focus:bg-white focus:outline-none focus:border-navy">
+
+          <div id="fal-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[580px] overflow-y-auto pr-1">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 7: SUNDAY WEEKLY REVIEW RITUAL                                    -->
+    <!-- ===================================================================== -->
+    <div id="view-review" class="tab-view hidden space-y-6">
+      <div class="editorial-card p-6 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-hairline pb-4">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-navy font-semibold">Stoic Audit &amp; Reset</span>
+            <h3 class="font-serif text-2xl font-bold text-ink">Sunday Weekly Review — <span id="review-week-heading">Q1 • Week 1</span></h3>
+            <p class="text-xs text-slateMuted mt-0.5">Review objective execution metrics, audit your reasoning, and lock in one tactical adjustment for Monday.</p>
+          </div>
+          <span id="review-saved-status" class="font-mono text-xs px-3 py-1 rounded-full bg-alabaster border border-hairline text-slateMuted">Not Yet Audited</span>
+        </div>
+
+        <!-- Auto-Aggregated Weekly Telemetry Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div class="p-3.5 rounded-xl bg-alabaster border border-hairline">
+            <div class="text-[11px] font-mono text-slateMuted">Resistance</div>
+            <div id="rev-stat-rt" class="font-mono text-xl font-bold text-burgundy mt-1">0 / 4</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-alabaster border border-hairline">
+            <div class="text-[11px] font-mono text-slateMuted">Reading Days</div>
+            <div id="rev-stat-read" class="font-mono text-xl font-bold text-navy mt-1">0 / 7</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-alabaster border border-hairline">
+            <div class="text-[11px] font-mono text-slateMuted">Daily Walks</div>
+            <div id="rev-stat-walk" class="font-mono text-xl font-bold text-ink mt-1">0 / 7</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-alabaster border border-hairline">
+            <div class="text-[11px] font-mono text-slateMuted">Weekly Outputs</div>
+          <div id="rev-stat-out" class="font-mono text-xl font-bold text-navy mt-1">0 / 4</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-alabaster border border-hairline">
+          <div class="text-[11px] font-mono text-slateMuted">Fallacies &amp; Notes</div>
+          <div id="rev-stat-vault" class="font-mono text-xl font-bold text-ink mt-1">0 / 0</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-alabaster border border-hairline col-span-2 sm:col-span-1">
+          <div class="text-[11px] font-mono text-slateMuted">Avg Eloquence</div>
+          <div id="rev-stat-eloq" class="font-mono text-xl font-bold text-burgundy mt-1">—</div>
+        </div>
+      </div>
+
+      <!-- 3 Structured Reflection Prompts -->
+        <form onsubmit="saveWeeklyReview(event)" class="space-y-4">
+          <div>
+            <label class="block text-sm font-serif font-bold text-ink mb-1">1. Intellectual Autonomy Audit: Where did my reasoning hold up or break down this week?</label>
+            <textarea id="rev-q1" rows="3" placeholder="Examine assumptions you questioned, fallacies you caught, or moments you reacted emotionally instead of from first principles..." class="w-full p-3 text-sm rounded-lg border border-hairline bg-white focus:outline-none focus:border-navy"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-sm font-serif font-bold text-ink mb-1">2. Eloquence &amp; Presence Audit: What speaking or writing habit improved most?</label>
+            <textarea id="rev-q2" rows="3" placeholder="Note improvements in conciseness, vocal pacing, filler-word control, or argument structure..." class="w-full p-3 text-sm rounded-lg border border-hairline bg-white focus:outline-none focus:border-navy"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-sm font-serif font-bold text-ink mb-1">3. Monday Tactical Imperative: What is my single highest-leverage focus for next week?</label>
+            <input type="text" id="rev-q3" placeholder="e.g., Cut filler words below 2 per drill and finish Book I of Aristotle's Rhetoric." class="w-full p-3 text-sm rounded-lg border border-hairline bg-alabaster focus:bg-white focus:outline-none focus:border-navy">
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit" class="px-6 py-2.5 text-sm font-semibold rounded-lg bg-navy text-white hover:bg-navyDark transition">
+              Complete &amp; Save Weekly Review
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-hairline bg-white py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slateMuted">
+      <span>The Sovereign Mind — Annual Mastery Cockpit (Q1–Q4 • 52 Weeks)</span>
+      <span id="user-id-display" class="font-mono text-[11px]">Initializing Session...</span>
+    </div>
+  </footer>
+
+  <!-- Firebase & Application Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. CURRICULUM & DEFAULT DATA DEFINITIONS (Q1 - Q4)
+    // =========================================================================
+    const QUARTER_CONFIG = {
+      Q1: {
+        tag: "Q1 • WEEKS 1–13",
+        title: "Foundations of Logic, Rhetoric & Precision",
+        subtitle: "Primary Focus: First-principles argument dissection, 300-word Friday syntheses, and 3-minute unscripted speaking drills.",
+        startWeek: 1,
+        books: [
+          { id: "q1-b1", title: "A Rulebook for Arguments", author: "Anthony Weston", current: 0, total: 96, unit: "pages" },
+          { id: "q1-b2", title: "The Art of Rhetoric", author: "Aristotle", current: 0, total: 280, unit: "pages" },
+          { id: "q1-b3", title: "Nicomachean Ethics", author: "Aristotle", current: 0, total: 320, unit: "pages" }
+        ],
+        milestones: [
+          { id: "q1-m1", text: "Complete A Rulebook for Arguments & master core fallacy patterns", done: false },
+          { id: "q1-m2", text: "Finish Aristotle's The Art of Rhetoric (Books I–III)", done: false },
+          { id: "q1-m3", text: "Write 12 consecutive Friday 300-word synthesis essays", done: false },
+          { id: "q1-m4", text: "Deliver 12 recorded 3-minute unscripted talks with <3 filler words", done: false },
+          { id: "q1-m5", text: "Maintain 4x/week resistance training across 90%+ of Q1", done: false }
+        ]
+      },
+      Q2: {
+        tag: "Q2 • WEEKS 14–26",
+        title: "Dialectics, Ethical Depth & Structured Debate",
+        subtitle: "Primary Focus: Steel-manning opposing arguments, Baconian prose compression, 500-word persuasive essays, and 5-minute talks.",
+        startWeek: 14,
+        books: [
+          { id: "q2-b1", title: "Gorgias & Phaedrus", author: "Plato", current: 0, total: 240, unit: "pages" },
+          { id: "q2-b2", title: "The Essays", author: "Francis Bacon", current: 0, total: 58, unit: "essays" },
+          { id: "q2-b3", title: "On Duties (De Officiis)", author: "Cicero", current: 0, total: 190, unit: "pages" }
+        ],
+        milestones: [
+          { id: "q2-m1", text: "Dissect Plato's critique of sophistry vs. philosophical truth in Gorgias", done: false },
+          { id: "q2-m2", text: "Synthesize 25+ Bacon essays into aphoristic commonplace entries", done: false },
+          { id: "q2-m3", text: "Write 12 structured 500-word persuasive essays steel-manning opposition", done: false },
+          { id: "q2-m4", text: "Deliver 12 5-minute structured arguments without notes", done: false }
+        ]
+      },
+      Q3: {
+        tag: "Q3 • WEEKS 27–39",
+        title: "Epistemology, High-Stakes Impromptu & Strategic Composure",
+        subtitle: "Primary Focus: Questioning hidden assumptions, PREP impromptu frameworks, and maintaining equanimity under adversarial Q&A.",
+        startWeek: 27,
+        books: [
+          { id: "q3-b1", title: "A Treatise of Human Nature (Book I)", author: "David Hume", current: 0, total: 270, unit: "pages" },
+          { id: "q3-b2", title: "Critique of Pure Reason (Selections)", author: "Immanuel Kant", current: 0, total: 250, unit: "pages" },
+          { id: "q3-b3", title: "The Consolation of Philosophy", author: "Boethius", current: 0, total: 160, unit: "pages" }
+        ],
+        milestones: [
+          { id: "q3-m1", text: "Map Hume's problem of induction & causation into first-principles notes", done: false },
+          { id: "q3-m2", text: "Complete selected sections of Kant's Critique of Pure Reason", done: false },
+          { id: "q3-m3", text: "Master 5-minute PREP impromptu speaking drills under time pressure", done: false },
+          { id: "q3-m4", text: "Log 50+ real-world fallacies & cognitive biases across the year", done: false }
+        ]
+      },
+      Q4: {
+        tag: "Q4 • WEEKS 40–52",
+        title: "Synthesis, Original Thesis & Commanding Presence",
+        subtitle: "Primary Focus: Authoring your capstone philosophical/strategic monograph, 10-minute unscripted keynote, and full-year audit.",
+        startWeek: 40,
+        books: [
+          { id: "q4-b1", title: "Meditations & Letters from a Stoic", author: "Marcus Aurelius & Seneca", current: 0, total: 310, unit: "pages" },
+          { id: "q4-b2", title: "Politics", author: "Aristotle", current: 0, total: 300, unit: "pages" },
+          { id: "q4-b3", title: "Capstone Monograph Draft & Revision", author: "Personal Thesis", current: 0, total: 12, unit: "chapters" }
+        ],
+        milestones: [
+          { id: "q4-m1", text: "Complete Aristotle's Politics & connect civic leadership to Ethics", done: false },
+          { id: "q4-m2", text: "Author & publish a 3,000+ word Capstone Monograph synthesizing Q1–Q4", done: false },
+          { id: "q4-m3", text: "Deliver an unscripted 10-minute keynote talk with commanding presence", done: false },
+          { id: "q4-m4", text: "Complete 52-week intellectual & physical sovereignty audit", done: false }
+        ]
+      }
+    };
+
+    const DAILY_HABITS = [
+      { id: "read", label: "Deep Reading (30m + Margin Notes)" },
+      { id: "walk", label: "Daily Walk (Outdoor / No Phone)" },
+      { id: "sleep", label: "Sleep Baseline (7.5h+ Recovery)" },
+      { id: "mind", label: "First-Principles Note / Fallacy Check" }
+    ];
+
+    const WEEKLY_OUTPUTS = [
+      { id: "fallacy", label: "Weekly Fallacy Dissection Logged", desc: "Capture & refute 1+ flawed argument" },
+      { id: "essay", label: "Friday Synthesis Essay Written", desc: "Compressed, thesis-driven prose" },
+      { id: "speaking", label: "Weekend Unscripted Speaking Drill", desc: "Timed talk + scorecard calibration" },
+      { id: "review", label: "Sunday Stoic Review Completed", desc: "Audit metrics & set Monday focus" }
+    ];
+
+    const SPEAKING_PROMPTS = [
+      { cat: "RHETORIC", tag: "ARISTOTELIAN RHETORIC", text: "Defend or refute Aristotle's claim that a speaker's character (Ethos) is the most potent means of persuasion." },
+      { cat: "RHETORIC", tag: "ARISTOTELIAN RHETORIC", text: "Explain the difference between genuine persuasion and manipulation using Aristotle's three proofs: Logos, Ethos, and Pathos." },
+      { cat: "FIRST_PRINCIPLES", tag: "FIRST-PRINCIPLES LOGIC", text: "Take a popular piece of conventional career or productivity advice, strip it to its hidden assumptions, and rebuild it from first principles." },
+      { cat: "FIRST_PRINCIPLES", tag: "FIRST-PRINCIPLES LOGIC", text: "Why do intelligent people frequently fall for False Dichotomies and Motte-and-Bailey arguments in public debate?" },
+      { cat: "ETHICS", tag: "ETHICAL DILEMMAS", text: "Using Aristotle's Golden Mean, explain how courage differs from both cowardice and reckless impulsiveness in leadership." },
+      { cat: "ETHICS", tag: "ETHICAL DILEMMAS", text: "Is it better to be respected for uncompromising clarity or liked for agreeable ambiguity? Argue your position cleanly." },
+      { cat: "IMPROMPTU", tag: "HIGH-STAKES IMPROMPTU", text: "PREP Drill: State your position on why writing concisely is the sharpest diagnostic test for clear thinking." },
+      { cat: "IMPROMPTU", tag: "HIGH-STAKES IMPROMPTU", text: "Past–Present–Future Drill: How has your standard for evaluating truth changed over the past year, and where must it go next?" }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & FIREBASE CLOUD PERSISTENCE
+    // =========================================================================
+    let state = {
+      activeQuarter: "Q1",
+      activeWeek: 1, // 1 to 13 within active quarter
+      activeTab: "cockpit",
+      quarters: JSON.parse(JSON.stringify(QUARTER_CONFIG)),
+      // Keyed by "Q1-W1", "Q1-W2", ... up to "Q4-W13"
+      weeks: {},
+      speakingHistory: [],
+      essays: [],
+      commonplace: [
+        {
+          id: "cp-seed-1",
+          source: "Aristotle — The Art of Rhetoric, Book I",
+          quote: "Rhetoric is the counterpart of dialectic; both alike are concerned with such things as come within the cognizance of all men and belong to no definite science.",
+          synthesis: "Persuasion is not empty ornament—it is public logic applied to real human decisions where absolute mathematical certainty isn't available.",
+          tags: ["#Logos", "#Rhetoric", "#FirstPrinciples"],
+          date: "Seed Entry"
+        }
+      ],
+      fallacies: [
+        {
+          id: "fal-seed-1",
+          type: "False Dichotomy",
+          source: "Sample Entry",
+          claim: "Either you spend years reading dense abstract theory, or you stay purely practical and ignore philosophy.",
+          refutation: "Hidden premise assumes theory and action are mutually exclusive; targeted study of logic and rhetoric directly accelerates real-world execution.",
+          date: "Seed Entry"
+        }
+      ],
+      reviews: {}
+    };
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let appId = typeof __app_id !== "undefined" ? __app_id : "sovereign-mind-cockpit";
+    let isRemoteUpdate = false;
+    let saveTimeout = null;
+    let activeTagFilter = "ALL";
+
+    // Helper to get or initialize week data object
+    function getWeekData(q = state.activeQuarter, w = state.activeWeek) {
+      const key = `${q}-W${w}`;
+      if (!state.weeks[key]) {
+        state.weeks[key] = {
+          resistance: [false, false, false, false], // 4 sessions/week
+          daily: {
+            read: [false, false, false, false, false, false, false],
+            walk: [false, false, false, false, false, false, false],
+            sleep: [false, false, false, false, false, false, false],
+            mind: [false, false, false, false, false, false, false]
+          },
+          outputs: {
+            fallacy: false,
+            essay: false,
+            speaking: false,
+            review: false
+          }
+        };
+      }
+      // Ensure 4 resistance slots even if older data had 3
+      if (!Array.isArray(state.weeks[key].resistance) || state.weeks[key].resistance.length < 4) {
+        const prev = state.weeks[key].resistance || [];
+        state.weeks[key].resistance = [!!prev[0], !!prev[1], !!prev[2], !!prev[3]];
+      }
+      return state.weeks[key];
+    }
+
+    function updateSyncStatus(status, label) {
+      const dots = [document.getElementById("sync-dot"), document.getElementById("sync-dot-mobile")];
+      const texts = [document.getElementById("sync-text"), document.getElementById("sync-text-mobile")];
+      dots.forEach(d => {
+        if (!d) return;
+        d.className = "w-2 h-2 rounded-full " + (
+          status === "synced" ? "bg-emerald-600" :
+          status === "syncing" ? "bg-amber-500 animate-pulse" :
+          status === "offline" ? "bg-slate-400" :
+          "bg-burgundy"
+        );
+      });
+      texts.forEach(t => { if (t) t.textContent = label; });
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem("sovereign_mind_state_v1", JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage quota or restricted iframe errors
+      }
+    }
+
+    function loadLocalCache() {
+      try {
+        const raw = localStorage.getItem("sovereign_mind_state_v1");
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const borderClass = type === "error" ? "border-burgundy" : "border-navy";
+      toast.className = `pointer-events-auto editorial-card px-4 py-3 text-xs font-medium text-ink border-l-4 ${borderClass} shadow-lg transition-all duration-300`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // Persist state to Firestore + local cache fallback
+    function triggerCloudSave() {
+      saveLocalCache();
+      if (isRemoteUpdate) return;
+      updateSyncStatus("syncing", "Saving...");
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(async () => {
+        if (!db || !currentUser) {
+          updateSyncStatus("offline", "Offline / Local Cache");
+          return;
+        }
+        try {
+          const userDocRef = doc(db, "artifacts", appId, "users", currentUser.uid, "cockpitState", "masterData");
+          await setDoc(userDocRef, {
+            payload: JSON.stringify(state),
+            updatedAt: new Date().toISOString()
+          });
+          updateSyncStatus("synced", "Cloud Synced");
+        } catch (err) {
+          console.error("Cloud save error:", err);
+          updateSyncStatus("error", `Sync Error: ${err.code || "Retry"}`);
+        }
+      }, 400);
+    }
+
+    async function initFirebase() {
+      // Hydrate from local cache first so data appears immediately before network resolves
+      const cached = loadLocalCache();
+      if (cached) {
+        state = {
+          ...state,
+          ...cached,
+          quarters: { ...JSON.parse(JSON.stringify(QUARTER_CONFIG)), ...(cached.quarters || {}) }
+        };
+        renderAll();
+      }
+
+      try {
+        const firebaseConfig = (typeof __firebase_config !== "undefined" && __firebase_config)
+          ? JSON.parse(__firebase_config)
+          : {
+              apiKey: "AIzaSyAqN1wuE5HcIbq16o7MMJGom-z0Y4JxFLU",
+              authDomain: "the-sovereign-mind-9eb18.firebaseapp.com",
+              projectId: "the-sovereign-mind-9eb18",
+              storageBucket: "the-sovereign-mind-9eb18.firebasestorage.app",
+              messagingSenderId: "781622850517",
+              appId: "1:781622850517:web:b27c69e94b0cca2b82c35c",
+              measurementId: "G-1N7CH8VRR0"
+            };
+
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // Authenticate BEFORE Firestore queries
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          if (!user) return;
+          currentUser = user;
+          document.getElementById("user-id-display").textContent = `Cloud Profile: ${user.uid}`;
+
+          const userDocRef = doc(db, "artifacts", appId, "users", user.uid, "cockpitState", "masterData");
+          onSnapshot(userDocRef, (snapshot) => {
+            if (snapshot.exists() && snapshot.data().payload) {
+              try {
+                isRemoteUpdate = true;
+                const parsed = JSON.parse(snapshot.data().payload);
+                state = {
+                  ...state,
+                  ...parsed,
+                  quarters: { ...JSON.parse(JSON.stringify(QUARTER_CONFIG)), ...(parsed.quarters || {}) }
+                };
+                saveLocalCache();
+                renderAll();
+              } catch (e) {
+                console.error("Failed to parse cloud state:", e);
+                updateSyncStatus("error", "Parse Error");
+              } finally {
+                isRemoteUpdate = false;
+              }
+            } else {
+              // First visit: push initial or locally cached state to Firestore
+              triggerCloudSave();
+            }
+            updateSyncStatus("synced", "Cloud Synced");
+          }, (error) => {
+            console.error("Snapshot listener error:", error);
+            updateSyncStatus("error", `Sync Error: ${error.code || "Offline / Local Cache"}`);
+          });
+        });
+      } catch (err) {
+        console.error("Firebase init failed:", err);
+        updateSyncStatus("offline", "Offline / Local Cache");
+      }
+    }
+
+    // =========================================================================
+    // 3. NAVIGATION & HEADER CONTROLS
+    // =========================================================================
+    window.setQuarter = function(q) {
+      state.activeQuarter = q;
+      if (state.activeWeek < 1 || state.activeWeek > 13) state.activeWeek = 1;
+      renderAll();
+      triggerCloudSave();
+    };
+
+    window.setWeek = function(w) {
+      state.activeWeek = w;
+      renderAll();
+      triggerCloudSave();
+    };
+
+    window.setActiveTab = function(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll(".tab-view").forEach(el => el.classList.add("hidden"));
+      const target = document.getElementById(`view-${tabName}`);
+      if (target) target.classList.remove("hidden");
+
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.classList.remove("tab-active");
+        btn.classList.add("text-slateMuted", "hover:text-ink", "hover:bg-white");
+      });
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      if (activeBtn) {
+        activeBtn.classList.add("tab-active");
+        activeBtn.classList.remove("text-slateMuted", "hover:text-ink", "hover:bg-white");
+      }
+    };
+
+    function populateWeekSelector() {
+      const select = document.getElementById("week-select");
+      const qCfg = QUARTER_CONFIG[state.activeQuarter];
+      select.innerHTML = "";
+      for (let i = 1; i <= 13; i++) {
+        const globalW = qCfg.startWeek + i - 1;
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = `W${i} (Global W${globalW})`;
+        if (i === state.activeWeek) opt.selected = true;
+        select.appendChild(opt);
+      }
+    }
+
+    // =========================================================================
+    // 4. COCKPIT RENDERING & INTERACTIONS (4x RT, DAILY MATRIX, 13-WK HEATMAP)
+    // =========================================================================
+    window.toggleResistanceSession = function(idx) {
+      const wk = getWeekData();
+      wk.resistance[idx] = !wk.resistance[idx];
+      renderCockpit();
+      renderBannerStats();
+      triggerCloudSave();
+    };
+
+    window.toggleDailyHabit = function(habitId, dayIdx) {
+      const wk = getWeekData();
+      wk.daily[habitId][dayIdx] = !wk.daily[habitId][dayIdx];
+      renderCockpit();
+      renderBannerStats();
+      triggerCloudSave();
+    };
+
+    window.toggleWeeklyOutput = function(outId) {
+      const wk = getWeekData();
+      wk.outputs[outId] = !wk.outputs[outId];
+      renderCockpit();
+      renderBannerStats();
+      triggerCloudSave();
+    };
+
+    window.markTodayComplete = function() {
+      const wk = getWeekData();
+      // JavaScript getDay(): 0=Sun, 1=Mon... convert to 0=Mon..6=Sun
+      const jsDay = new Date().getDay();
+      const dayIdx = jsDay === 0 ? 6 : jsDay - 1;
+      DAILY_HABITS.forEach(h => { wk.daily[h.id][dayIdx] = true; });
+      renderCockpit();
+      renderBannerStats();
+      triggerCloudSave();
+      showToast("Marked all daily protocols complete for today.");
+    };
+
+    function renderCockpit() {
+      const wk = getWeekData();
+
+      // 1. Resistance Training (4 Sessions)
+      const rtDone = wk.resistance.filter(Boolean).length;
+      document.getElementById("rt-badge").textContent = `${rtDone} / 4`;
+      document.getElementById("rt-progress-bar").style.width = `${(rtDone / 4) * 100}%`;
+      const rtContainer = document.getElementById("rt-sessions-container");
+      rtContainer.innerHTML = wk.resistance.map((done, i) => `
+        <button onclick="toggleResistanceSession(${i})" class="flex items-center justify-between px-3 py-2.5 rounded-lg border text-xs font-medium transition ${
+          done
+            ? "bg-burgundy text-white border-burgundy shadow-xs"
+            : "bg-alabaster text-ink border-hairline hover:border-burgundy"
+        }">
+          <span>Session ${i + 1}</span>
+          <span class="font-mono font-bold">${done ? "✓" : "○"}</span>
+        </button>
+      `).join("");
+
+      // 2. Weekly Outputs
+      const outDone = WEEKLY_OUTPUTS.filter(o => wk.outputs[o.id]).length;
+      document.getElementById("weekly-output-badge").textContent = `${outDone} / ${WEEKLY_OUTPUTS.length} Done`;
+      const outContainer = document.getElementById("weekly-outputs-container");
+      outContainer.innerHTML = WEEKLY_OUTPUTS.map(o => {
+        const checked = !!wk.outputs[o.id];
+        return `
+          <div onclick="toggleWeeklyOutput('${o.id}')" class="cursor-pointer p-3 rounded-xl border transition flex items-start gap-3 ${
+            checked ? "bg-navy/5 border-navy" : "bg-alabaster/70 border-hairline hover:border-navy/50"
+          }">
+            <div class="mt-0.5 w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold shrink-0 ${
+              checked ? "bg-navy text-white" : "bg-white border border-hairline text-transparent"
+            }">✓</div>
+            <div>
+              <div class="text-xs font-semibold text-ink ${checked ? "line-through opacity-75" : ""}">${o.label}</div>
+              <div class="text-[11px] text-slateMuted mt-0.5">${o.desc}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // 3. 7-Day Matrix
+      const tbody = document.getElementById("daily-matrix-body");
+      tbody.innerHTML = DAILY_HABITS.map(h => {
+        const row = wk.daily[h.id] || [false, false, false, false, false, false, false];
+        const count = row.filter(Boolean).length;
+        return `
+          <tr>
+            <td class="py-3 pr-4 text-xs sm:text-sm font-medium text-ink">${h.label}</td>
+            ${row.map((val, dIdx) => `
+              <td class="py-2 px-1.5 text-center">
+                <button onclick="toggleDailyHabit('${h.id}', ${dIdx})" aria-label="${h.label} day ${dIdx + 1}" class="w-8 h-8 rounded-lg border text-xs font-mono font-bold transition ${
+                  val
+                    ? "bg-navy text-white border-navy"
+                    : "bg-alabaster text-slateMuted border-hairline hover:border-navy"
+                }">${val ? "✓" : "·"}</button>
+              </td>
+            `).join("")}
+            <td class="py-3 pl-3 text-right font-mono text-xs font-semibold ${count >= 6 ? "text-burgundy" : "text-slateMuted"}">${count}/7</td>
+          </tr>
+        `;
+      }).join("");
+
+      // 4. 13-Week Consistency Heatmap
+      renderConsistencyHeatmap();
+    }
+
+    function renderConsistencyHeatmap() {
+      const q = state.activeQuarter;
+      document.getElementById("heatmap-quarter-label").textContent = q;
+      const grid = document.getElementById("consistency-heatmap");
+      const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      let html = "";
+
+      for (let w = 1; w <= 13; w++) {
+        const wk = getWeekData(q, w);
+        const rtBonus = wk.resistance.filter(Boolean).length >= 4 ? 1 : 0;
+        for (let d = 0; d < 7; d++) {
+          let dailyScore = 0;
+          DAILY_HABITS.forEach(h => {
+            if (wk.daily[h.id] && wk.daily[h.id][d]) dailyScore++;
+          });
+          const totalLevel = dailyScore + (dailyScore === 4 && rtBonus ? 1 : 0);
+          let bgClass = "bg-[#EFECE6] border-hairline";
+          if (totalLevel === 1) bgClass = "bg-[#B9C8D9] border-transparent";
+          else if (totalLevel === 2) bgClass = "bg-[#6D90B5] border-transparent";
+          else if (totalLevel === 3) bgClass = "bg-[#3A638E] border-transparent";
+          else if (totalLevel === 4) bgClass = "bg-[#1E3A5F] border-transparent";
+          else if (totalLevel >= 5) bgClass = "bg-[#8B2635] border-transparent";
+
+          const isCurrentWeek = w === state.activeWeek ? "ring-1 ring-ink" : "";
+          const tip = `${q} • Week ${w} (${dayNames[d]}): ${dailyScore}/4 daily protocols completed`;
+          html += `<button type="button" onclick="setWeek(${w})" onmouseenter="document.getElementById('heatmap-tooltip').textContent='${tip}'" class="w-4 h-4 sm:w-5 sm:h-5 rounded-xs border ${bgClass} ${isCurrentWeek} transition hover:scale-110" title="${tip}"></button>`;
+        }
+      }
+      grid.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 5. ROADMAP & READING STACK RENDERING
+    // =========================================================================
+    window.toggleAddBookForm = function() {
+      document.getElementById("add-book-form").classList.toggle("hidden");
+    };
+
+    window.addCustomBook = function(e) {
+      e.preventDefault();
+      const title = document.getElementById("new-book-title").value.trim();
+      const author = document.getElementById("new-book-author").value.trim();
+      const total = parseInt(document.getElementById("new-book-total").value, 10);
+      if (!title || !author || total < 1) return;
+
+      state.quarters[state.activeQuarter].books.push({
+        id: "book-" + Date.now(),
+        title,
+        author,
+        current: 0,
+        total,
+        unit: "pages"
+      });
+      e.target.reset();
+      toggleAddBookForm();
+      renderRoadmap();
+      triggerCloudSave();
+      showToast(`Added "${title}" to ${state.activeQuarter} stack.`);
+    };
+
+    window.updateBookProgress = function(bookId, deltaOrVal, isAbsolute = false) {
+      const books = state.quarters[state.activeQuarter].books;
+      const book = books.find(b => b.id === bookId);
+      if (!book) return;
+      if (isAbsolute) {
+        book.current = Math.max(0, Math.min(book.total, parseInt(deltaOrVal, 10) || 0));
+      } else {
+        book.current = Math.max(0, Math.min(book.total, book.current + deltaOrVal));
+      }
+      renderRoadmap();
+      renderBannerStats();
+      triggerCloudSave();
+    };
+
+    window.toggleQuarterMilestone = function(mId) {
+      const ms = state.quarters[state.activeQuarter].milestones;
+      const item = ms.find(m => m.id === mId);
+      if (item) {
+        item.done = !item.done;
+        renderRoadmap();
+        renderBannerStats();
+        triggerCloudSave();
+      }
+    };
+
+    function renderRoadmap() {
+      const q = state.activeQuarter;
+      const qData = state.quarters[q];
+      document.getElementById("reading-quarter-title").textContent = q;
+      document.getElementById("milestone-quarter-title").textContent = q;
+
+      // Update mini quarter percentages
+      ["Q1", "Q2", "Q3", "Q4"].forEach(qKey => {
+        const pct = calculateQuarterCompletion(qKey);
+        const el = document.getElementById(`${qKey.toLowerCase()}-mini-pct`);
+        if (el) el.textContent = `${pct}%`;
+      });
+
+      // Books list
+      const booksContainer = document.getElementById("books-list-container");
+      booksContainer.innerHTML = qData.books.map((b, idx) => {
+        const pct = Math.round((b.current / b.total) * 100);
+        const targetByNow = Math.round((state.activeWeek / 13) * b.total);
+        const paceDiff = b.current - targetByNow;
+        const paceLabel = paceDiff >= 0 ? `+${paceDiff} ahead of W${state.activeWeek} pace` : `${Math.abs(paceDiff)} behind W${state.activeWeek} pace`;
+
+        return `
+          <div class="p-4 rounded-xl bg-alabaster border border-hairline space-y-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs font-bold text-burgundy">#${idx + 1}</span>
+                  <h4 class="font-serif font-bold text-base text-ink">${b.title}</h4>
+                </div>
+                <p class="text-xs text-slateMuted">${b.author} • <span class="font-mono">${paceLabel}</span></p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="updateBookProgress('${b.id}', -10)" class="px-2 py-1 text-xs font-mono rounded bg-white border border-hairline hover:border-navy">-10</button>
+                <input type="number" value="${b.current}" min="0" max="${b.total}" onchange="updateBookProgress('${b.id}', this.value, true)" class="w-16 px-2 py-1 text-xs font-mono text-center rounded bg-white border border-hairline">
+                <span class="text-xs font-mono text-slateMuted">/ ${b.total} ${b.unit}</span>
+                <button onclick="updateBookProgress('${b.id}', 10)" class="px-2 py-1 text-xs font-mono rounded bg-navy text-white hover:bg-navyDark">+10</button>
+              </div>
+            </div>
+            <div class="w-full bg-white h-2 rounded-full overflow-hidden border border-hairline">
+              <div class="bg-navy h-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Milestones list
+      const msContainer = document.getElementById("quarter-milestones-container");
+      msContainer.innerHTML = qData.milestones.map(m => `
+        <div onclick="toggleQuarterMilestone('${m.id}')" class="cursor-pointer p-3 rounded-xl border transition flex items-start gap-2.5 ${
+          m.done ? "bg-navy/5 border-navy" : "bg-alabaster border-hairline hover:border-navy"
+        }">
+          <div class="mt-0.5 w-4 h-4 rounded flex items-center justify-center text-[11px] font-bold shrink-0 ${
+            m.done ? "bg-navy text-white" : "bg-white border border-hairline text-transparent"
+          }">✓</div>
+          <span class="text-xs leading-relaxed ${m.done ? "line-through text-slateMuted" : "text-ink font-medium"}">${m.text}</span>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // 6. ELOQUENCE & SPEAKING DRILL STUDIO (TIMER, PROMPTS, SCORECARD)
+    // =========================================================================
+    let timerTotalSeconds = 180;
+    let timerRemaining = 180;
+    let timerInterval = null;
+
+    window.generatePrompt = function() {
+      const cat = document.getElementById("prompt-category").value;
+      const pool = cat === "ALL" ? SPEAKING_PROMPTS : SPEAKING_PROMPTS.filter(p => p.cat === cat);
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      document.getElementById("prompt-tag").textContent = chosen.tag;
+      document.getElementById("active-prompt-text").textContent = `"${chosen.text}"`;
+      document.getElementById("custom-prompt-input").value = "";
+    };
+
+    window.setCustomPrompt = function(val) {
+      if (val.trim()) {
+        document.getElementById("prompt-tag").textContent = "CUSTOM DRILL PROMPT";
+        document.getElementById("active-prompt-text").textContent = `"${val.trim()}"`;
+      }
+    };
+
+    window.setTimerDuration = function(sec) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById("timer-start-btn").textContent = "Start Drill";
+      timerTotalSeconds = sec;
+      timerRemaining = sec;
+      document.querySelectorAll(".dur-btn").forEach(b => {
+        b.classList.remove("bg-navy", "text-white");
+        b.classList.add("bg-alabaster", "text-ink", "border", "border-hairline");
+      });
+      const activeDur = document.getElementById(`dur-${sec}`);
+      if (activeDur) {
+        activeDur.classList.add("bg-navy", "text-white");
+        activeDur.classList.remove("bg-alabaster", "text-ink", "border", "border-hairline");
+      }
+      updateTimerUI();
+    };
+
+    window.toggleTimer = function() {
+      const btn = document.getElementById("timer-start-btn");
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = "Resume Drill";
+        return;
+      }
+      btn.textContent = "Pause";
+      timerInterval = setInterval(() => {
+        if (timerRemaining > 0) {
+          timerRemaining--;
+          updateTimerUI();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          btn.textContent = "Start Drill";
+          playChime();
+          showToast("Time complete! Log your self-critique scorecard.");
+        }
+      }, 1000);
+    };
+
+    window.resetTimer = function() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerRemaining = timerTotalSeconds;
+      document.getElementById("timer-start-btn").textContent = "Start Drill";
+      updateTimerUI();
+    };
+
+    function updateTimerUI() {
+      const mins = String(Math.floor(timerRemaining / 60)).padStart(2, "0");
+      const secs = String(timerRemaining % 60).padStart(2, "0");
+      document.getElementById("timer-display").textContent = `${mins}:${secs}`;
+      const pct = (timerRemaining / timerTotalSeconds) * 100;
+      document.getElementById("timer-bar").style.width = `${pct}%`;
+
+      const elapsed = timerTotalSeconds - timerRemaining;
+      const phaseEl = document.getElementById("timer-phase");
+      if (timerRemaining === 0) {
+        phaseEl.textContent = "Complete — Deliver Final Sentence & Hold Silence";
+      } else if (elapsed < 30) {
+        phaseEl.textContent = "Phase 1: Hook & Clear Thesis Statement (First 30s)";
+      } else if (timerRemaining > 30) {
+        phaseEl.textContent = "Phase 2: Structured Proofs & Concrete Examples";
+      } else {
+        phaseEl.textContent = "Phase 3: Synthesis & Commanding Conclusion (Final 30s)";
+      }
+    }
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(528, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 1.2);
+      } catch (e) { /* AudioContext blocked fallback */ }
+    }
+
+    window.saveSpeakingSession = function(e) {
+      e.preventDefault();
+      const clarity = parseInt(document.getElementById("score-clarity").value, 10);
+      const pacing = parseInt(document.getElementById("score-pacing").value, 10);
+      const fillers = parseInt(document.getElementById("score-fillers").value, 10);
+      const presence = parseInt(document.getElementById("score-presence").value, 10);
+      const avg = Number(((clarity + pacing + fillers + presence) / 4).toFixed(1));
+      const notes = document.getElementById("drill-notes").value.trim();
+      const prompt = document.getElementById("active-prompt-text").textContent;
+
+      state.speakingHistory.unshift({
+        id: "spk-" + Date.now(),
+        quarter: state.activeQuarter,
+        week: state.activeWeek,
+        duration: `${Math.round(timerTotalSeconds / 60)}m`,
+        prompt,
+        scores: { clarity, pacing, fillers, presence },
+        avg,
+        notes,
+        date: new Date().toLocaleDateString()
+      });
+
+      // Automatically mark weekly speaking drill done for active week
+      const wk = getWeekData();
+      wk.outputs.speaking = true;
+
+      document.getElementById("drill-notes").value = "";
+      renderSpeakingHistory();
+      renderCockpit();
+      renderBannerStats();
+      triggerCloudSave();
+      showToast(`Speaking scorecard logged (Avg: ${avg}/10).`);
+    };
+
+    function renderSpeakingHistory() {
+      document.getElementById("drill-count-badge").textContent = `${state.speakingHistory.length} Sessions Logged`;
+      const container = document.getElementById("speaking-history-list");
+      if (state.speakingHistory.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slateMuted col-span-full">No speaking drills logged yet. Complete a timed drill above and save your scorecard.</p>`;
+        return;
+      }
+      container.innerHTML = state.speakingHistory.map(s => `
+        <div class="p-4 rounded-xl bg-alabaster border border-hairline space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] font-semibold text-navy">${s.quarter} • W${s.week} (${s.duration})</span>
+            <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-burgundy text-white">${s.avg} / 10</span>
+          </div>
+          <p class="text-xs font-medium text-ink line-clamp-2">${s.prompt}</p>
+          <div class="grid grid-cols-4 gap-1 text-[10px] font-mono text-slateMuted pt-1 border-t border-hairline">
+            <span>Clarity: ${s.scores.clarity}</span>
+            <span>Pace: ${s.scores.pacing}</span>
+            <span>Filler: ${s.scores.fillers}</span>
+            <span>Pres: ${s.scores.presence}</span>
+          </div>
+          ${s.notes ? `<p class="text-[11px] italic text-slateMuted">"${s.notes}"</p>` : ""}
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // 7. FRIDAY SYNTHESIS ESSAY STUDIO & UPLOAD ARCHIVE
+    // =========================================================================
+    window.updateWordCount = function() {
+      const text = document.getElementById("essay-body").value.trim();
+      const words = text ? text.split(/\s+/).length : 0;
+      const badge = document.getElementById("essay-word-count");
+      badge.textContent = `${words} words (Q1 Target: 250–320w)`;
+      if (words >= 250 && words <= 320) {
+        badge.className = "font-mono text-xs font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800";
+      } else {
+        badge.className = "font-mono text-xs font-semibold px-2 py-0.5 rounded bg-alabaster text-slateMuted";
+      }
+    };
+
+    window.handleEssayFileUpload = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const content = e.target.result;
+        const cleanTitle = file.name.replace(/\.(txt|md|markdown)$/i, "").replace(/[-_]/g, " ");
+        if (!document.getElementById("essay-title").value) {
+          document.getElementById("essay-title").value = cleanTitle;
+        }
+        document.getElementById("essay-body").value = content;
+        updateWordCount();
+        showToast(`Loaded "${file.name}" into editor. Review and click Save Essay.`);
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    };
+
+    window.saveEssay = function(e) {
+      e.preventDefault();
+      const idField = document.getElementById("editing-essay-id").value;
+      const title = document.getElementById("essay-title").value.trim();
+      const tag = document.getElementById("essay-tag").value.trim();
+      const thesis = document.getElementById("essay-thesis").value.trim();
+      const body = document.getElementById("essay-body").value.trim();
+      const wordCount = body ? body.split(/\s+/).length : 0;
+
+      if (idField) {
+        const idx = state.essays.findIndex(item => item.id === idField);
+        if (idx !== -1) {
+          state.essays[idx] = { ...state.essays[idx], title, tag, thesis, body, wordCount, updatedAt: new Date().toLocaleDateString() };
+        }
+      } else {
+        state.essays.unshift({
+          id: "essay-" + Date.now(),
+          title,
+          tag,
+          thesis,
+          body,
+          wordCount,
+          updatedAt: new Date().toLocaleDateString()
+        });
+      }
+
+      // Auto-check weekly Friday essay deliverable
+      const wk = getWeekData();
+      wk.outputs.essay = true;
+
+      clearEssayForm();
+      renderEssays();
+      renderCockpit();
+      renderBannerStats();
+      triggerCloudSave();
+      showToast("Essay saved to cloud archive.");
+    };
+
+    window.loadEssayIntoEditor = function(id) {
+      const essay = state.essays.find(e => e.id === id);
+      if (!essay) return;
+      document.getElementById("editing-essay-id").value = essay.id;
+      document.getElementById("essay-title").value = essay.title;
+      document.getElementById("essay-tag").value = essay.tag;
+      document.getElementById("essay-thesis").value = essay.thesis;
+      document.getElementById("essay-body").value = essay.body;
+      updateWordCount();
+      showToast(`Loaded "${essay.title}" for editing.`);
+    };
+
+    window.deleteEssay = function(id) {
+      showConfirm("Delete Essay", "Remove this essay permanently from your cloud archive?", () => {
+        state.essays = state.essays.filter(e => e.id !== id);
+        renderEssays();
+        triggerCloudSave();
+        showToast("Essay removed.");
+      });
+    };
+
+    window.clearEssayForm = function() {
+      document.getElementById("editing-essay-id").value = "";
+      document.getElementById("essay-title").value = "";
+      document.getElementById("essay-tag").value = `${state.activeQuarter} • Week ${state.activeWeek}`;
+      document.getElementById("essay-thesis").value = "";
+      document.getElementById("essay-body").value = "";
+      updateWordCount();
+    };
+
+    window.renderEssays = function() {
+      const query = (document.getElementById("essay-search")?.value || "").toLowerCase();
+      const filtered = state.essays.filter(e =>
+        e.title.toLowerCase().includes(query) ||
+        e.thesis.toLowerCase().includes(query) ||
+        e.tag.toLowerCase().includes(query)
+      );
+      document.getElementById("essay-count-badge").textContent = `${state.essays.length} Essays`;
+      const list = document.getElementById("essay-archive-list");
+      if (filtered.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slateMuted">No saved essays match your search yet. Write or upload your Friday synthesis on the left.</p>`;
+        return;
+      }
+      list.innerHTML = filtered.map(e => `
+        <div class="p-3.5 rounded-xl bg-alabaster border border-hairline space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[11px] font-semibold text-burgundy">${e.tag} • ${e.wordCount}w</span>
+            <div class="flex items-center gap-2">
+              <button onclick="loadEssayIntoEditor('${e.id}')" class="text-[11px] font-medium text-navy hover:underline">Open / Edit</button>
+              <button onclick="deleteEssay('${e.id}')" class="text-[11px] text-slateMuted hover:text-burgundy">Delete</button>
+            </div>
+          </div>
+          <h4 class="font-serif font-bold text-sm text-ink">${e.title}</h4>
+          <p class="text-xs text-slateMuted italic">Thesis: ${e.thesis}</p>
+        </div>
+      `).join("");
+    };
+
+    // =========================================================================
+    // 8. TAG-BASED COMMONPLACE VAULT
+    // =========================================================================
+    window.appendTag = function(tag) {
+      const input = document.getElementById("cp-tags");
+      const current = input.value.trim();
+      if (!current.includes(tag)) {
+        input.value = current ? `${current}, ${tag}` : tag;
+      }
+    };
+
+    window.saveCommonplace = function(e) {
+      e.preventDefault();
+      const source = document.getElementById("cp-source").value.trim();
+      const quote = document.getElementById("cp-quote").value.trim();
+      const synthesis = document.getElementById("cp-synthesis").value.trim();
+      const rawTags = document.getElementById("cp-tags").value.split(",").map(t => t.trim()).filter(Boolean).map(t => t.startsWith("#") ? t : `#${t}`);
+
+      state.commonplace.unshift({
+        id: "cp-" + Date.now(),
+        source,
+        quote,
+        synthesis,
+        tags: rawTags.length ? rawTags : ["#General"],
+        date: new Date().toLocaleDateString()
+      });
+
+      e.target.reset();
+      document.getElementById("cp-tags").value = "#Logos, #FirstPrinciples";
+      renderCommonplace();
+      triggerCloudSave();
+      showToast("Added entry to Commonplace Vault.");
+    };
+
+    window.setTagFilter = function(tag) {
+      activeTagFilter = tag;
+      renderCommonplace();
+    };
+
+    window.deleteCommonplace = function(id) {
+      state.commonplace = state.commonplace.filter(c => c.id !== id);
+      renderCommonplace();
+      triggerCloudSave();
+    };
+
+    window.renderCommonplace = function() {
+      const q = (document.getElementById("cp-search")?.value || "").toLowerCase();
+      document.getElementById("cp-count").textContent = state.commonplace.length;
+
+      // Gather unique tags
+      const tagSet = new Set(["ALL"]);
+      state.commonplace.forEach(c => c.tags.forEach(t => tagSet.add(t)));
+      document.getElementById("cp-tag-pills").innerHTML = Array.from(tagSet).map(t => `
+        <button onclick="setTagFilter('${t}')" class="px-2.5 py-1 text-[11px] font-mono rounded-full border transition ${
+          activeTagFilter === t ? "bg-navy text-white border-navy" : "bg-alabaster text-slateMuted border-hairline hover:border-navy"
+        }">${t}</button>
+      `).join("");
+
+      const filtered = state.commonplace.filter(c => {
+        const matchesTag = activeTagFilter === "ALL" || c.tags.includes(activeTagFilter);
+        const matchesQuery = !q ||
+          c.source.toLowerCase().includes(q) ||
+          c.quote.toLowerCase().includes(q) ||
+          c.synthesis.toLowerCase().includes(q) ||
+          c.tags.some(t => t.toLowerCase().includes(q));
+        return matchesTag && matchesQuery;
+      });
+
+      const list = document.getElementById("cp-list");
+      list.innerHTML = filtered.map(c => `
+        <div class="p-4 rounded-xl bg-alabaster border border-hairline space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-navy">${c.source}</span>
+            <button onclick="deleteCommonplace('${c.id}')" class="text-[11px] text-slateMuted hover:text-burgundy">Remove</button>
+          </div>
+          <blockquote class="font-serif italic text-sm text-ink border-l-2 border-burgundy pl-3">"${c.quote}"</blockquote>
+          <p class="text-xs text-slateMuted"><strong class="text-ink">Synthesis:</strong> ${c.synthesis}</p>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            ${c.tags.map(t => `<span class="px-2 py-0.5 text-[10px] font-mono rounded bg-white border border-hairline text-slateMuted">${t}</span>`).join("")}
+          </div>
+        </div>
+      `).join("");
+    };
+
+    // =========================================================================
+    // 9. QUICK-CAPTURE FALLACY & COGNITIVE BIAS CARDS
+    // =========================================================================
+    window.saveFallacy = function(e) {
+      e.preventDefault();
+      const type = document.getElementById("fal-type").value;
+      const source = document.getElementById("fal-source").value.trim();
+      const claim = document.getElementById("fal-claim").value.trim();
+      const refutation = document.getElementById("fal-refutation").value.trim();
+
+      state.fallacies.unshift({
+        id: "fal-" + Date.now(),
+        type,
+        source,
+        claim,
+        refutation,
+        date: new Date().toLocaleDateString()
+      });
+
+      // Auto-check weekly fallacy deliverable
+      const wk = getWeekData();
+      wk.outputs.fallacy = true;
+
+      e.target.reset();
+      renderFallacies();
+      renderCockpit();
+      renderBannerStats();
+      triggerCloudSave();
+      showToast(`Logged "${type}" dissection card.`);
+    };
+
+    window.deleteFallacy = function(id) {
+      state.fallacies = state.fallacies.filter(f => f.id !== id);
+      renderFallacies();
+      triggerCloudSave();
+    };
+
+    window.renderFallacies = function() {
+      const q = (document.getElementById("fal-search")?.value || "").toLowerCase();
+      document.getElementById("fal-count-badge").textContent = `${state.fallacies.length} Logged`;
+      const filtered = state.fallacies.filter(f =>
+        f.type.toLowerCase().includes(q) ||
+        f.source.toLowerCase().includes(q) ||
+        f.claim.toLowerCase().includes(q) ||
+        f.refutation.toLowerCase().includes(q)
+      );
+
+      document.getElementById("fal-list").innerHTML = filtered.map(f => `
+        <div class="p-4 rounded-xl bg-alabaster border border-hairline space-y-2 flex flex-col justify-between">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 text-[11px] font-mono font-bold rounded bg-burgundy/10 text-burgundy">${f.type}</span>
+              <button onclick="deleteFallacy('${f.id}')" class="text-[11px] text-slateMuted hover:text-burgundy">Delete</button>
+            </div>
+            <div class="text-[11px] font-mono text-slateMuted">Source: ${f.source} • ${f.date}</div>
+            <p class="text-xs text-ink font-medium">"${f.claim}"</p>
+          </div>
+          <div class="pt-2 border-t border-hairline text-xs text-slateMuted">
+            <strong class="text-navy">Refutation:</strong> ${f.refutation}
+          </div>
+        </div>
+      `).join("");
+    };
+
+    // =========================================================================
+    // 10. SUNDAY WEEKLY REVIEW RITUAL
+    // =========================================================================
+    window.saveWeeklyReview = function(e) {
+      e.preventDefault();
+      const key = `${state.activeQuarter}-W${state.activeWeek}`;
+      state.reviews[key] = {
+        q1: document.getElementById("rev-q1").value.trim(),
+        q2: document.getElementById("rev-q2").value.trim(),
+        q3: document.getElementById("rev-q3").value.trim(),
+        completedAt: new Date().toLocaleDateString()
+      };
+      const wk = getWeekData();
+      wk.outputs.review = true;
+
+      renderReview();
+      renderCockpit();
+      renderBannerStats();
+      triggerCloudSave();
+      showToast(`Saved ${key} Sunday Review.`);
+    };
+
+    function renderReview() {
+      const key = `${state.activeQuarter}-W${state.activeWeek}`;
+      const wk = getWeekData();
+      document.getElementById("review-week-heading").textContent = `${state.activeQuarter} • Week ${state.activeWeek}`;
+
+      const rtCount = wk.resistance.filter(Boolean).length;
+      const readCount = (wk.daily.read || []).filter(Boolean).length;
+      const walkCount = (wk.daily.walk || []).filter(Boolean).length;
+      const outCount = WEEKLY_OUTPUTS.filter(o => wk.outputs[o.id]).length;
+
+      document.getElementById("rev-stat-rt").textContent = `${rtCount} / 4`;
+      document.getElementById("rev-stat-read").textContent = `${readCount} / 7`;
+      document.getElementById("rev-stat-walk").textContent = `${walkCount} / 7`;
+      document.getElementById("rev-stat-out").textContent = `${outCount} / 4`;
+      document.getElementById("rev-stat-vault").textContent = `${state.fallacies.length} / ${state.commonplace.length}`;
+
+      const weekDrills = state.speakingHistory.filter(s => s.quarter === state.activeQuarter && s.week === state.activeWeek);
+      if (weekDrills.length > 0) {
+        const avg = (weekDrills.reduce((sum, d) => sum + d.avg, 0) / weekDrills.length).toFixed(1);
+        document.getElementById("rev-stat-eloq").textContent = `${avg}/10`;
+      } else {
+        document.getElementById("rev-stat-eloq").textContent = "—";
+      }
+
+      const existing = state.reviews[key];
+      const statusBadge = document.getElementById("review-saved-status");
+      if (existing) {
+        document.getElementById("rev-q1").value = existing.q1 || "";
+        document.getElementById("rev-q2").value = existing.q2 || "";
+        document.getElementById("rev-q3").value = existing.q3 || "";
+        statusBadge.textContent = `Audited on ${existing.completedAt}`;
+        statusBadge.className = "font-mono text-xs px-3 py-1 rounded-full bg-emerald-100 text-emerald-800";
+      } else {
+        document.getElementById("rev-q1").value = "";
+        document.getElementById("rev-q2").value = "";
+        document.getElementById("rev-q3").value = "";
+        statusBadge.textContent = "Not Yet Audited";
+        statusBadge.className = "font-mono text-xs px-3 py-1 rounded-full bg-alabaster border border-hairline text-slateMuted";
+      }
+    }
+
+    // =========================================================================
+    // 11. BANNER TELEMETRY & EXPORT UTILITIES
+    // =========================================================================
+    function calculateQuarterCompletion(q) {
+      let earned = 0;
+      let possible = 0;
+      for (let w = 1; w <= 13; w++) {
+        const wk = getWeekData(q, w);
+        earned += wk.resistance.filter(Boolean).length;
+        possible += 4;
+        earned += WEEKLY_OUTPUTS.filter(o => wk.outputs[o.id]).length;
+        possible += 4;
+      }
+      return possible ? Math.round((earned / possible) * 100) : 0;
+    }
+
+    function renderBannerStats() {
+      const q = state.activeQuarter;
+      const cfg = QUARTER_CONFIG[q];
+      const globalW = cfg.startWeek + state.activeWeek - 1;
+
+      document.querySelectorAll(".quarter-btn").forEach(b => b.classList.remove("quarter-active", "text-slateMuted"));
+      document.querySelectorAll(".quarter-btn").forEach(b => {
+        if (b.id === `btn-${q}`) b.classList.add("quarter-active");
+        else b.classList.add("text-slateMuted");
+      });
+
+      document.getElementById("banner-quarter-tag").textContent = cfg.tag;
+      document.getElementById("banner-global-week").textContent = `Global Week ${globalW} of 52`;
+      document.getElementById("banner-title").textContent = cfg.title;
+      document.getElementById("banner-subtitle").textContent = cfg.subtitle;
+      document.getElementById("banner-completion").textContent = `${calculateQuarterCompletion(q)}%`;
+
+      if (state.speakingHistory.length > 0) {
+        const totalAvg = (state.speakingHistory.reduce((s, d) => s + d.avg, 0) / state.speakingHistory.length).toFixed(1);
+        document.getElementById("banner-eloquence").textContent = `${totalAvg}/10`;
+      } else {
+        document.getElementById("banner-eloquence").textContent = "—";
+      }
+    }
+
+    window.exportData = function(format) {
+      let content = "";
+      let filename = "";
+      let mime = "";
+
+      if (format === "json") {
+        content = JSON.stringify(state, null, 2);
+        filename = `sovereign-mind-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        mime = "application/json";
+      } else {
+        const lines = [
+          `# The Sovereign Mind — Annual Mastery Dossier`,
+          `Exported: ${new Date().toLocaleDateString()}`,
+          ``,
+          `## Reading Progress (${state.activeQuarter})`,
+          ...state.quarters[state.activeQuarter].books.map(b => `- **${b.title}** (${b.author}): ${b.current}/${b.total} ${b.unit}`),
+          ``,
+          `## Saved Essays (${state.essays.length})`,
+          ...state.essays.map(e => `### ${e.title} (${e.tag} • ${e.wordCount} words)\n**Thesis:** ${e.thesis}\n\n${e.body}\n`),
+          `## Commonplace Vault (${state.commonplace.length})`,
+          ...state.commonplace.map(c => `- **${c.source}** [${c.tags.join(", ")}]: "${c.quote}" — *Synthesis:* ${c.synthesis}`),
+          ``,
+          `## Fallacy Dissection Log (${state.fallacies.length})`,
+          ...state.fallacies.map(f => `- **[${f.type}]** (${f.source}): "${f.claim}" → *Refutation:* ${f.refutation}`)
+        ];
+        content = lines.join("\n");
+        filename = `sovereign-mind-dossier-${new Date().toISOString().slice(0, 10)}.md`;
+        mime = "text/markdown";
+      }
+
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${filename}`);
+    };
+
+    window.handleJsonImport = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!imported || typeof imported !== "object") {
+            showToast("Invalid JSON backup file.", "error");
+            return;
+          }
+          showConfirm(
+            "Restore JSON Backup",
+            `Replace current tracker state with "${file.name}" and sync to cloud?`,
+            () => {
+              state = {
+                ...state,
+                ...imported,
+                quarters: { ...JSON.parse(JSON.stringify(QUARTER_CONFIG)), ...(imported.quarters || {}) }
+              };
+              renderAll();
+              triggerCloudSave();
+              showToast(`Restored "${file.name}" and synced to cloud.`);
+            }
+          );
+        } catch (err) {
+          showToast("Could not parse JSON file.", "error");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    };
+
+    function renderAll() {
+      populateWeekSelector();
+      setActiveTab(state.activeTab);
+      renderBannerStats();
+      renderCockpit();
+      renderRoadmap();
+      renderSpeakingHistory();
+      renderEssays();
+      renderCommonplace();
+      renderFallacies();
+      renderReview();
+    }
+
+    // Boot Application
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("essay-tag").value = `${state.activeQuarter} • Week ${state.activeWeek}`;
+      renderAll();
+      initFirebase();
+    });
+  </script>
+</body>
+</html>
