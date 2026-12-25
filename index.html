@@ -165,6 +165,15 @@
         <button onclick="setActiveTab('review')" id="tab-review" class="nav-tab px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-transparent whitespace-nowrap transition">
           Sunday Review
         </button>
+        <button
+          id="undoBtn"
+          type="button"
+          onclick="undoLastAction()"
+          disabled
+          class="px-3 py-1.5 rounded-lg border border-hairline bg-white text-xs font-medium text-ink hover:bg-alabaster disabled:opacity-40 disabled:cursor-not-allowed transition"
+        >
+          ↩ Undo
+        </button>
       </nav>
     </div>
   </header>
@@ -684,19 +693,14 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-medium text-slateMuted mb-1">Fallacy / Bias Category</label>
-                <select id="fal-type" class="w-full px-2.5 py-2 text-xs rounded-lg border border-hairline bg-white focus:outline-none focus:border-navy">
-                  <option value="Straw Man">Straw Man</option>
-                  <option value="False Dichotomy">False Dichotomy (Either/Or)</option>
-                  <option value="Equivocation">Equivocation (Shifting Terms)</option>
-                  <option value="Hasty Generalization">Hasty Generalization</option>
-                  <option value="Ad Hominem">Ad Hominem</option>
-                  <option value="Appeal to Unqualified Authority">Appeal to Authority</option>
-                  <option value="Begging the Question">Begging the Question (Circular)</option>
-                  <option value="Post Hoc / False Cause">Post Hoc (False Cause)</option>
-                  <option value="Motte-and-Bailey">Motte-and-Bailey</option>
-                  <option value="Confirmation Bias">Confirmation Bias</option>
-                  <option value="Sunk Cost Fallacy">Sunk Cost Fallacy</option>
-                </select>
+                <input
+                    type="text"
+                    id="fal-type"
+                    required
+                    placeholder="Type any fallacy or bias (e.g., Straw Man, Circular Reasoning)"
+                    autocomplete="off"
+                    class="w-full px-2.5 py-2 text-xs rounded-lg border border-hairline bg-white text-ink placeholder:text-slateMuted focus:outline-none focus:border-burgundy"
+                  />
               </div>
               <div>
                 <label class="block text-xs font-medium text-slateMuted mb-1">Source / Context</label>
@@ -900,7 +904,7 @@
 
     const DAILY_HABITS = [
       { id: "read", label: "Deep Reading (30m + Margin Notes)" },
-      { id: "walk", label: "Daily Walk (Outdoor / No Phone)" },
+      { id: "walk", label: "No-Phone Break (15–30 min screen-free)" },
       { id: "sleep", label: "Sleep Baseline (7.5h+ Recovery)" },
       { id: "mind", label: "First-Principles Note / Fallacy Check" }
     ];
@@ -1041,6 +1045,46 @@
     }
 
     // Persist state to Firestore + local cache fallback
+    const MAX_HISTORY = 30;
+const undoStack = [];
+
+function pushUndoSnapshot() {
+  undoStack.push(JSON.parse(JSON.stringify(state)));
+  if (undoStack.length > MAX_HISTORY) undoStack.shift();
+  updateUndoButton();
+}
+
+function updateUndoButton() {
+  const btn = document.getElementById("undoBtn");
+  if (!btn) return;
+  btn.disabled = undoStack.length === 0;
+  btn.title = undoStack.length > 0
+    ? `Undo last change (${undoStack.length} available)`
+    : "Nothing to undo";
+}
+
+function undoLastAction() {
+  if (undoStack.length === 0) return;
+  state = undoStack.pop();
+  updateUndoButton();
+  if (typeof renderAll === "function") renderAll();
+  triggerCloudSave();
+  if (typeof showToast === "function") showToast("Undid last change.");
+}
+
+document.addEventListener("keydown", (e) => {
+  const tag = document.activeElement?.tagName;
+  if (
+    (e.ctrlKey || e.metaKey) &&
+    e.key.toLowerCase() === "z" &&
+    !e.shiftKey &&
+    tag !== "INPUT" &&
+    tag !== "TEXTAREA"
+  ) {
+    e.preventDefault();
+    undoLastAction();
+  }
+});
     function triggerCloudSave() {
       saveLocalCache();
       if (isRemoteUpdate) return;
@@ -1554,7 +1598,7 @@
       const avg = Number(((clarity + pacing + fillers + presence) / 4).toFixed(1));
       const notes = document.getElementById("drill-notes").value.trim();
       const prompt = document.getElementById("active-prompt-text").textContent;
-
+pushUndoSnapshot();
       state.speakingHistory.unshift({
         id: "spk-" + Date.now(),
         quarter: state.activeQuarter,
